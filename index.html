@@ -3,525 +3,1717 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Boceto Estructura — ECOS (FAVA Bellas Artes)</title>
+  <title>ECOS v2.0 — FAVA Editorial | Bellas Artes</title>
+
+  <!-- Google Fonts: Rubik (títulos y palabra ECOS) y Carla (cuerpo y textos editoriales) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Carla:ital,wght@0,400;0,600;0,700;1,400&family=Rubik:ital,wght@0,500;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            rubik: ['Rubik', 'sans-serif'],
+            carla: ['Carla', 'sans-serif'],
+          },
+          colors: {
+            papel: '#F5F4F0',
+            tinta: '#141413',
+            grisEditorial: '#595854',
+            bordeSuave: '#DCDAD2',
+            acento: '#1F1F1D',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
+    /* Base tipográfica y estética editorial en papel airpa / alto contraste */
     :root {
-      --bg: #f6f5f0;
-      --surface: #ffffff;
-      --ink: #181818;
-      --muted: #5c5c57;
-      --line: #d4d1c7;
-      --accent: #2d5a3c;
+      --bg-paper: #F5F4F0;
+      --ink-main: #141413;
+      --ink-muted: #595854;
+      --line-subtle: #DCDAD2;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: 'Carla', sans-serif;
       overflow-x: hidden;
-      position: relative;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Capa de ondas interactivas (cursor / toque) */
-    #ondas-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
+    .font-ecos {
+      font-family: 'Rubik', sans-serif;
+      letter-spacing: -0.03em;
     }
 
-    .onda {
+    /* Ondas concéntricas de eco inspiradas en NÚMERO1_FRONTAL.png */
+    .ripple-ring {
       position: absolute;
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
-      border: 1.5px solid rgba(45, 90, 60, 0.45);
-      border-radius: 50%;
-      transform: scale(0.2);
-      opacity: 0.9;
-      animation: expandirOnda 1.5s ease-out forwards;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(20, 20, 19, 0.34);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.12);
+      opacity: 0.85;
+      animation: expandRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes expandirOnda {
-      to {
-        transform: scale(9);
+    .ripple-ring.secondary {
+      border-style: dashed;
+      border-color: rgba(20, 20, 19, 0.22);
+      animation-duration: 3s;
+    }
+
+    @keyframes expandRipple {
+      0% {
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 0.78;
+      }
+      70% {
+        opacity: 0.28;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.85);
         opacity: 0;
       }
     }
 
-    /* Barra superior */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(246, 245, 240, 0.92);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--line);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+    /* Repetición sutil de ECOS con vibración / resonancia visual */
+    .ecos-stack-line {
+      line-height: 0.88;
+      transition: transform 0.35s ease, opacity 0.35s ease;
     }
 
-    .brand-tag {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
     }
 
-    .meta-tag {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .pulse-echo {
+      animation: subtlePulse 4.5s ease-in-out infinite;
     }
 
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
+    /* Paneles plegables tipo impreso de 8 caras */
+    .panel-fold {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .panel-fold:hover {
+      transform: translateY(-2px);
     }
 
-    button, .btn-link {
-      font: inherit;
-      font-size: 0.85rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s, color 0.15s;
+    /* Barra de desplazamiento discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    button:hover, .btn-link:hover {
-      background: var(--ink);
-      color: var(--surface);
-    }
-
-    button.primary, .btn-link.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    button.primary:hover, .btn-link.primary:hover {
-      opacity: 0.9;
-    }
-
-    /* Contenedor principal de diapositiva */
-    main {
-      position: relative;
-      z-index: 5;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 5rem;
-    }
-
-    .slide {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 2rem;
-      min-height: 360px;
-    }
-
-    .slide.active {
-      display: block;
-    }
-
-    .role-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 0.2rem 0.55rem;
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 20, 19, 0.2);
       border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-
-    h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      line-height: 1.05;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.02em;
-    }
-
-    h2 {
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      margin-bottom: 0.85rem;
-      line-height: 1.2;
-    }
-
-    .lead {
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: var(--ink);
-      margin-bottom: 1.25rem;
-    }
-
-    .wire-box {
-      border: 1px dashed var(--muted);
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 1rem;
-      margin: 1rem 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 1rem 0;
-    }
-
-    .pill {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.88rem;
-    }
-
-    .guion-box {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line);
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .guion-box strong {
-      color: var(--ink);
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-    }
-
-    /* Barra inferior de navegación */
-    footer.nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 10;
-      background: rgba(246, 245, 240, 0.95);
-      border-top: 1px solid var(--line);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .dots {
-      display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid var(--ink);
-      background: transparent;
-      padding: 0;
-    }
-
-    .dot.active {
-      background: var(--ink);
-    }
-
-    @media (max-width: 600px) {
-      .slide { padding: 1.35rem; }
-      .guion-box { font-size: 0.84rem; }
     }
   </style>
 </head>
-<body>
-  <div id="ondas-layer" aria-hidden="true"></div>
+<body class="bg-papel text-tinta min-h-screen flex flex-col selection:bg-tinta selection:text-papel">
 
-  <header>
-    <div>
-      <span class="brand-tag">ECOS · Boceto Estructura</span>
-      <span class="meta-tag">· FAVA Bellas Artes · Prelanzamiento 28 nov</span>
+  <!-- =========================================================
+       BARRA SUPERIOR DE CONTROL (MODO, TEMPORIZADOR <= 8:00, ECO/AUDIO)
+       ========================================================= -->
+  <header id="topControlBar" class="sticky top-0 z-40 w-full bg-papel/95 backdrop-blur-md border-b border-bordeSuave">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Marca / Regreso al inicio -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="btnHomeLogo"
+          type="button"
+          onclick="navigateToView('home')"
+          class="font-ecos font-black text-lg sm:text-xl tracking-tight px-2.5 py-1 rounded-lg border border-tinta bg-tinta text-papel hover:bg-transparent hover:text-tinta transition"
+          title="Volver a la pantalla inicial"
+        >
+          ECOS
+        </button>
+        <span class="hidden md:inline-block text-xs uppercase tracking-widest text-grisEditorial font-semibold">
+          FAVA Editorial · v2.0
+        </span>
+      </div>
+
+      <!-- Controles centrales y derechos: Modo, Temporizador (máx 8:00), Eco/Audio y Silenciar -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm">
+
+        <!-- Selector de Modo: Manual / Automático (tope 8 min = 480s) -->
+        <div class="flex items-center rounded-xl border border-bordeSuave bg-white/80 p-0.5">
+          <button
+            id="btnModeManual"
+            type="button"
+            onclick="setPresentationMode('manual')"
+            class="px-2.5 py-1.5 rounded-lg font-semibold transition bg-tinta text-papel"
+          >
+            Manual
+          </button>
+          <button
+            id="btnModeAuto"
+            type="button"
+            onclick="setPresentationMode('auto')"
+            class="px-2.5 py-1.5 rounded-lg font-semibold transition text-tinta hover:bg-black/5"
+            title="Modo automático (máximo 8:00; se detiene en el cierre)"
+          >
+            Auto (máx. 8m)
+          </button>
+        </div>
+
+        <!-- Temporizador de apoyo (muestra tiempo restante hasta 8:00 y permite pausar/reiniciar) -->
+        <div class="flex items-center gap-1.5 rounded-xl border border-bordeSuave bg-white/80 px-2.5 py-1">
+          <span class="text-[11px] uppercase tracking-wider text-grisEditorial hidden sm:inline">Tiempo</span>
+          <span id="timerDisplay" class="font-mono font-bold text-xs sm:text-sm tabular-nums text-tinta">08:00</span>
+          <button
+            id="btnTimerToggle"
+            type="button"
+            onclick="toggleTimerRunning()"
+            class="px-1.5 py-0.5 rounded-md bg-black/5 hover:bg-black/10 text-tinta font-semibold text-xs transition"
+            title="Iniciar / Pausar temporizador"
+          >
+            Pausa
+          </button>
+          <button
+            id="btnTimerReset"
+            type="button"
+            onclick="resetTimer(480)"
+            class="px-1.5 py-0.5 rounded-md bg-black/5 hover:bg-black/10 text-tinta font-semibold text-xs transition"
+            title="Reiniciar a 08:00"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Control de Eco / Audio (On / Off) -->
+        <button
+          id="btnEcoToggle"
+          type="button"
+          onclick="toggleEcoAudio()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-tinta font-semibold transition bg-tinta text-papel"
+          aria-pressed="true"
+        >
+          <span id="ecoStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Eco: <strong id="ecoStatusLabel">On</strong></span>
+        </button>
+
+        <!-- Cargar archivo local de cigarra/campo (opcional) -->
+        <label
+          for="cicadaAudioFileInput"
+          class="px-2.5 py-1.5 rounded-xl border border-bordeSuave bg-white/80 hover:bg-white text-tinta font-semibold transition cursor-pointer"
+          title="Cargar un archivo de audio local (MP3, WAV, OGG) de cigarra o campo"
+        >
+          <span>Cargar audio</span>
+          <input
+            id="cicadaAudioFileInput"
+            type="file"
+            accept="audio/*"
+            class="hidden"
+            onchange="handleCicadaAudioFile(event)"
+          />
+        </label>
+
+        <!-- Silenciar rápido al hablar -->
+        <button
+          id="btnMuteQuick"
+          type="button"
+          onclick="toggleQuickMute()"
+          class="px-2.5 py-1.5 rounded-xl border border-bordeSuave bg-white/80 hover:bg-white text-tinta font-semibold transition"
+          title="Silenciar o activar rápidamente mientras hablas"
+        >
+          <span id="muteLabel">Hablar (Sin sonido)</span>
+        </button>
+
+        <!-- Estado visual de audio / cigarra -->
+        <span
+          id="audioEngineStatusBadge"
+          class="px-2.5 py-1 rounded-xl border border-bordeSuave bg-papel text-[11px] font-bold text-grisEditorial"
+          title="Estado del motor de sonido y cigarra"
+        >
+          Audio listo — toca para activar
+        </span>
+      </div>
     </div>
-    <div class="controls">
-      <button id="btn-audio" type="button">Escuchar el territorio: OFF</button>
+
+    <!-- Barra de progreso del tiempo de presentación (máx 8 minutos) -->
+    <div class="w-full h-1 bg-bordeSuave/60 overflow-hidden">
+      <div id="sessionProgressBar" class="h-full bg-tinta transition-all duration-500" style="width: 0%;"></div>
     </div>
   </header>
 
-  <main>
-    <!-- 1. Portada -->
-    <section class="slide active" data-slide="0">
-      <span class="role-badge">Coordinadora · Pantalla 1</span>
-      <h1>ECOS</h1>
-      <p class="lead">Memorias de Trabajos de Grado — Facultad de Artes Visuales y Aplicadas (FAVA), Bellas Artes.</p>
-      <div class="wire-box">
-        [Boceto sin imagen ni fuente final] Título ECOS con ondas al tocar/mover cursor · Entrega impreso: 28 de noviembre · Prelanzamiento.
+  <!-- Notificación sutil no bloqueante (sin alert ni confirm) -->
+  <div
+    id="toastNotice"
+    class="fixed bottom-20 md:bottom-6 right-4 z-50 max-w-sm rounded-2xl bg-tinta text-papel px-4 py-3 text-sm shadow-xl border border-white/15 hidden transition-all"
+    role="status"
+  ></div>
+
+  <!-- =========================================================
+       CONTENEDOR PRINCIPAL DE VISTAS
+       ========================================================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- -------------------------------------------------------
+         VISTA 1: PANTALLA INICIAL (CON 3 BOTONES PRINCIPALES)
+         ------------------------------------------------------- -->
+    <section id="view-home" class="view-section min-h-[72vh] flex flex-col justify-between gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+
+        <!-- Columna izquierda: Identidad ECOS, portada visual y 3 botones -->
+        <div class="md:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-bordeSuave bg-white/70 text-xs uppercase tracking-widest text-grisEditorial font-semibold">
+            <span>Prelanzamiento · 28 de noviembre</span>
+            <span>·</span>
+            <span>FAVA Editorial</span>
+          </div>
+
+          <!-- Palabra ECOS en fuente Rubik con repetición de eco -->
+          <div class="space-y-1 select-none">
+            <h1 class="font-ecos font-black text-6xl sm:text-7xl md:text-8xl tracking-tight text-tinta ecos-stack-line">
+              ECOS
+            </h1>
+            <p class="font-ecos font-bold text-4xl sm:text-5xl text-tinta/35 ecos-stack-line">
+              ECOS
+            </p>
+            <p class="font-ecos font-bold text-2xl sm:text-3xl text-tinta/15 ecos-stack-line">
+              ECOS
+            </p>
+          </div>
+
+          <p class="text-base sm:text-lg text-grisEditorial max-w-xl leading-relaxed">
+            Línea editorial de memorias de trabajos de grado en <strong>Artes Visuales y Aplicadas</strong> de <strong>Bellas Artes (Institución Universitaria del Valle del Cauca)</strong>, impulsada por <strong>FAVA Editorial</strong>.
+          </p>
+
+          <!-- Los 3 botones principales solicitados -->
+          <div class="pt-2 flex flex-col sm:flex-row flex-wrap gap-3">
+            <button
+              type="button"
+              onclick="startEditorialPresentation()"
+              class="px-5 py-3.5 rounded-2xl bg-tinta text-papel font-bold text-sm sm:text-base hover:opacity-90 active:scale-[0.99] transition shadow-sm text-center"
+            >
+              Sobre la línea editorial
+            </button>
+
+            <button
+              type="button"
+              onclick="navigateToView('contact')"
+              class="px-5 py-3.5 rounded-2xl border-2 border-tinta bg-white/80 text-tinta font-bold text-sm sm:text-base hover:bg-tinta hover:text-papel active:scale-[0.99] transition text-center"
+            >
+              Quiero que me contacten
+            </button>
+
+            <button
+              type="button"
+              onclick="navigateToView('launch')"
+              class="px-5 py-3.5 rounded-2xl border border-bordeSuave bg-white/60 text-tinta font-semibold text-sm sm:text-base hover:border-tinta active:scale-[0.99] transition text-center"
+            >
+              Lanzamiento
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Lienzo interactivo de ondas concéntricas inspiradas en la portada -->
+        <div class="md:col-span-5">
+          <div
+            id="homeRipplePad"
+            onclick="triggerInteractiveRipple(event, 'homeRipplePad', 523.25)"
+            class="relative h-72 sm:h-80 md:h-[420px] w-full rounded-3xl border border-bordeSuave bg-white/75 overflow-hidden flex flex-col items-center justify-center p-6 cursor-pointer select-none shadow-sm"
+            title="Haz clic o toca para generar ondas de eco"
+          >
+            <!-- Anillos concéntricos de fondo (estética NÚMERO1_FRONTAL.png) -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="w-28 h-28 rounded-full border border-tinta/15"></div>
+              <div class="absolute w-48 h-48 rounded-full border border-tinta/15"></div>
+              <div class="absolute w-72 h-72 rounded-full border border-tinta/10"></div>
+              <div class="absolute w-96 h-96 rounded-full border border-tinta/10"></div>
+            </div>
+
+            <div class="relative z-10 text-center space-y-2">
+              <span class="inline-block text-[11px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-papel border border-bordeSuave text-grisEditorial font-semibold">
+                Resonancia visual · Toca aquí
+              </span>
+              <div class="font-ecos font-extrabold text-3xl sm:text-4xl text-tinta">
+                NÚMERO 01
+              </div>
+              <p class="text-sm text-grisEditorial max-w-xs mx-auto">
+                Ondas concéntricas, repetición y memoria gráfica en papel y formato digital.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Apertura del encuentro y socialización del prelanzamiento; el lanzamiento oficial queda como «Próximamente» (fecha y lugar por confirmar).
-      </div>
+
+      <!-- Pie de vista inicial -->
+      <footer class="pt-4 border-t border-bordeSuave flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-grisEditorial">
+        <span>Bellas Artes · Institución Universitaria del Valle del Cauca</span>
+        <span class="font-semibold text-tinta">Comité FAVA</span>
+      </footer>
     </section>
 
-    <!-- 2. Qué es la línea -->
-    <section class="slide" data-slide="1">
-      <span class="role-badge">Coordinadora · Pantalla 2</span>
-      <h2>Qué es la línea</h2>
-      <p class="lead">Línea editorial de trabajos de grado laureados y meritorios (en formatos impreso y digital) que abre rutas hacia nuevos públicos y territorios e invita a leer la obra completa.</p>
-      <div class="pill-list">
-        <span class="pill">Hasta 50 págs. por publicación</span>
-        <span class="pill">Articulación QR / Repositorio</span>
-        <span class="pill">Derechos de autor y licencias</span>
+    <!-- -------------------------------------------------------
+         VISTA 2: PRESENTACIÓN EDITORIAL (7 PANTALLAS / DIAPOSITIVAS)
+         ------------------------------------------------------- -->
+    <section id="view-presentation" class="view-section hidden space-y-5">
+
+      <!-- Navegación superior de diapositivas -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/75 border border-bordeSuave rounded-2xl p-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs uppercase tracking-widest text-grisEditorial font-bold px-2">
+            Diapositiva <span id="slideCounterText">1 / 7</span>
+          </span>
+          <div id="slidePills" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <div class="flex items-center gap-2 self-end sm:self-auto">
+          <button
+            id="btnPrevSlide"
+            type="button"
+            onclick="prevSlide()"
+            class="px-3.5 py-1.5 rounded-xl border border-bordeSuave bg-papel hover:border-tinta font-semibold text-sm transition disabled:opacity-40"
+          >
+            ← Anterior
+          </button>
+          <button
+            id="btnNextSlide"
+            type="button"
+            onclick="nextSlide()"
+            class="px-3.5 py-1.5 rounded-xl bg-tinta text-papel hover:opacity-90 font-semibold text-sm transition disabled:opacity-40"
+          >
+            Siguiente →
+          </button>
+        </div>
       </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Más allá de quienes ya consultan tesis extensas, se busca que nuevos públicos y territorios se familiaricen y resuenen con las obras, garantizando soporte digital y rigor legal.
+
+      <!-- Marco de diapositiva con soporte táctil (swipe en móvil) -->
+      <article
+        id="slideStage"
+        class="relative min-h-[420px] sm:min-h-[460px] rounded-3xl border border-bordeSuave bg-white/80 p-5 sm:p-8 md:p-10 shadow-sm flex flex-col justify-between overflow-hidden"
+      >
+        <!-- DIAPOSITIVA 1: PORTADA -->
+        <div data-slide="0" class="slide-panel space-y-6 my-auto">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-7 space-y-4">
+              <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+                Prelanzamiento 28 de noviembre · FAVA Editorial
+              </p>
+              <h2 class="font-ecos font-black text-4xl sm:text-6xl text-tinta leading-none">
+                ECOS — FAVA Bellas Artes
+              </h2>
+              <p class="text-lg sm:text-xl font-semibold text-tinta/90">
+                Prelanzamiento 28 de noviembre · Institución Universitaria del Valle del Cauca
+              </p>
+              <p class="text-base text-grisEditorial leading-relaxed max-w-2xl">
+                Una línea editorial dedicada a publicar y hacer circular las memorias de trabajos de grado de Artes Visuales y Aplicadas, activando el diálogo entre creación, investigación y territorio.
+              </p>
+            </div>
+
+            <div class="md:col-span-5">
+              <div
+                id="slide1RippleBox"
+                onclick="triggerInteractiveRipple(event, 'slide1RippleBox', 440)"
+                class="relative h-56 sm:h-64 rounded-2xl border border-bordeSuave bg-papel flex flex-col items-center justify-center p-4 cursor-pointer overflow-hidden select-none"
+              >
+                <div class="font-ecos font-black text-5xl text-tinta pulse-echo">ECOS</div>
+                <div class="font-ecos font-bold text-3xl text-tinta/30">ECOS</div>
+                <div class="font-ecos font-bold text-xl text-tinta/15">ECOS</div>
+                <span class="mt-3 text-xs text-grisEditorial">Toca para enviar un pulso de eco</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Institución Universitaria del Valle del Cauca</span>
+            <span class="font-bold text-tinta">Comité FAVA</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 2: LÍNEA Y ALCANCE -->
+        <div data-slide="1" class="slide-panel hidden space-y-6 my-auto">
+          <div class="space-y-2 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+              Línea y alcance editorial
+            </p>
+            <h2 class="font-ecos font-extrabold text-3xl sm:text-5xl text-tinta">
+              Memorias de grado en Artes Visuales y Aplicadas
+            </h2>
+            <p class="text-base sm:text-lg text-grisEditorial leading-relaxed">
+              ECOS estructura las investigaciones y procesos creativos de grado en piezas editoriales cuidadas, accesibles y articuladas con los canales institucionales de Bellas Artes.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-grisEditorial">Extensión</span>
+              <h3 class="font-ecos font-bold text-xl text-tinta">Hasta 50 páginas por publicación</h3>
+              <p class="text-sm text-grisEditorial leading-relaxed">
+                Formato ágil y riguroso que permite condensar procesos artísticos, referentes conceptuales, registro visual y reflexiones críticas.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-grisEditorial">Circulación digital</span>
+              <h3 class="font-ecos font-bold text-xl text-tinta">Articulación QR y repositorio</h3>
+              <p class="text-sm text-grisEditorial leading-relaxed">
+                Cada publicación conecta lo impreso con el repositorio institucional y recursos complementarios mediante códigos QR y enlaces abiertos.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-grisEditorial">Autoría clara</span>
+              <h3 class="font-ecos font-bold text-xl text-tinta">Derechos de autor y licencias</h3>
+              <p class="text-sm text-grisEditorial leading-relaxed">
+                Acompañamiento transparente sobre titularidad, créditos creativos y licencias de uso para proteger y proyectar el trabajo de cada egresado o egresada.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Artes Visuales y Aplicadas · Bellas Artes</span>
+            <span class="font-bold text-tinta">Comité editorial</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 3: QUIÉNES SOMOS Y CONVOCATORIA -->
+        <div data-slide="2" class="slide-panel hidden space-y-6 my-auto">
+          <div class="space-y-2 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+              Quiénes somos y convocatoria
+            </p>
+            <h2 class="font-ecos font-extrabold text-3xl sm:text-5xl text-tinta">
+              Acompañamiento editorial desde FAVA Editorial
+            </h2>
+            <p class="text-base sm:text-lg text-grisEditorial leading-relaxed">
+              FAVA Editorial trabaja junto a estudiantes, egresados y asesores para transformar trabajos de grado destacados en publicaciones de circulación abierta y diálogo académico.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-2">
+              <h3 class="font-ecos font-bold text-lg text-tinta">Convocatorias y postulación</h3>
+              <p class="text-sm text-grisEditorial leading-relaxed">
+                Se abren convocatorias periódicas dirigidas a trabajos de grado culminados o con mención/destaque, evaluando pertinencia artística, claridad documental y viabilidad editorial.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-2">
+              <h3 class="font-ecos font-bold text-lg text-tinta">Diálogo con autores y asesores</h3>
+              <p class="text-sm text-grisEditorial leading-relaxed">
+                El proceso editorial acompaña la edición de textos, selección de imágenes, diseño y ajuste a la línea de ECOS, respetando la voz propia de cada autoría.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>FAVA Editorial · Bellas Artes</span>
+            <span class="font-bold text-tinta">Comité FAVA</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 4: PRIMERA ENTREGA — VIAJE EN EL TIEMPO -->
+        <div data-slide="3" class="slide-panel hidden space-y-6 my-auto">
+          <div class="space-y-2">
+            <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+              Catálogo inaugural
+            </p>
+            <h2 class="font-ecos font-extrabold text-3xl sm:text-5xl text-tinta">
+              Primera entrega: Viaje en el tiempo
+            </h2>
+            <p class="text-base sm:text-lg font-semibold text-tinta/85">
+              Eblin Grueso Cuero (2024) · Mención laureada
+            </p>
+          </div>
+
+          <!-- Bloque de cita destacada editable para insertar o ajustar la cita exacta -->
+          <div class="p-6 rounded-2xl bg-papel border-l-4 border-tinta space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs uppercase tracking-widest font-bold text-grisEditorial">
+                Cita destacada · Viaje en el tiempo
+              </span>
+              <button
+                type="button"
+                onclick="toggleQuoteEdit()"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-bordeSuave bg-white hover:border-tinta transition"
+              >
+                <span id="btnEditQuoteLabel">Editar cita</span>
+              </button>
+            </div>
+
+            <blockquote id="featuredQuoteDisplay" class="font-carla italic text-lg sm:text-xl text-tinta leading-relaxed">
+              “La memoria no es un archivo quieto: regresa en las marcas del trabajo, en los recorridos compartidos y en el pulso vivo de quienes sostienen el oficio.”
+            </blockquote>
+
+            <div id="featuredQuoteEditor" class="hidden space-y-2 pt-2">
+              <textarea
+                id="featuredQuoteInput"
+                rows="3"
+                class="w-full rounded-xl border border-bordeSuave bg-white p-3 text-sm text-tinta focus:outline-none focus:border-tinta"
+                placeholder="Pega aquí la cita exacta de Viaje en el tiempo..."
+              ></textarea>
+              <div class="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onclick="saveFeaturedQuote()"
+                  class="px-3.5 py-1.5 rounded-xl bg-tinta text-papel text-xs font-bold"
+                >
+                  Guardar cita
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Eblin Grueso Cuero (2024) · Mención laureada</span>
+            <span class="font-bold text-tinta">Comité editorial</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 5: EL ECO Y LA PARTICIPACIÓN -->
+        <div data-slide="4" class="slide-panel hidden space-y-6 my-auto">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-3">
+              <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+                Fenómeno acústico y alegoría editorial
+              </p>
+              <h2 class="font-ecos font-extrabold text-3xl sm:text-4xl text-tinta">
+                El eco y la participación
+              </h2>
+              <p class="text-sm sm:text-base text-grisEditorial leading-relaxed">
+                En la física, el eco ocurre cuando una onda sonora rebota en una superficie y regresa con desfase; en la experiencia de <strong>ECOS</strong>, el sonido o la obra <strong>rebota, se fragmenta y vuelve transformado —nunca idéntico—</strong>, necesitando un cuerpo o territorio que lo reciba, lo escuche y lo multiplique.
+              </p>
+            </div>
+
+            <!-- Pregunta interactiva + resonador visual -->
+            <div class="lg:col-span-6 space-y-3">
+              <div
+                id="echoWordStage"
+                onclick="triggerInteractiveRipple(event, 'echoWordStage', 587.33)"
+                class="relative rounded-2xl border border-bordeSuave bg-papel p-4 sm:p-5 min-h-[210px] flex flex-col justify-between overflow-hidden cursor-pointer"
+              >
+                <div class="relative z-10 space-y-2">
+                  <label for="echoWordInput" class="block font-semibold text-sm sm:text-base text-tinta">
+                    Cuando piensas en “eco”, ¿qué palabra o idea te llega a la mente?
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="echoWordInput"
+                      type="text"
+                      maxlength="42"
+                      placeholder="Ej. memoria, regreso, río, sombra..."
+                      class="flex-1 rounded-xl border border-bordeSuave bg-white px-3 py-2 text-sm text-tinta focus:outline-none focus:border-tinta"
+                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitEchoWord(); }"
+                    />
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); submitEchoWord();"
+                      class="px-4 py-2 rounded-xl bg-tinta text-papel font-bold text-sm hover:opacity-90 transition"
+                    >
+                      Enviar
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Palabras / ecos recientes -->
+                <div id="echoWordsCloud" class="relative z-10 flex flex-wrap gap-1.5 pt-4">
+                  <span class="px-2.5 py-1 rounded-full bg-white border border-bordeSuave text-xs font-semibold text-tinta">resonancia</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/80 border border-bordeSuave text-xs text-grisEditorial">tránsito</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/60 border border-bordeSuave text-xs text-grisEditorial/80">huella</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Rebota, se fragmenta y vuelve distinto</span>
+            <span class="font-bold text-tinta">Comité de diseño</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 6: EL IMPRESO Y EL TERRITORIO -->
+        <div data-slide="5" class="slide-panel hidden space-y-6 my-auto">
+          <div class="space-y-2 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+              Programa de mano coleccionable · Papel airpa (tamaño carta, 8 caras)
+            </p>
+            <h2 class="font-ecos font-extrabold text-3xl sm:text-4xl text-tinta">
+              El impreso como mapa y trayecto territorial
+            </h2>
+            <p class="text-sm sm:text-base text-grisEditorial leading-relaxed">
+              Una pieza física coleccionable en papel <strong>airpa</strong> tamaño carta de <strong>8 caras</strong> que se abre como mapa, conectando el trayecto desde <strong>Santa María de Timbiquí (Timbiquí, Cauca) hasta Cali</strong> y obras de esta entrega como <strong>“El retorno”</strong>.
+            </p>
+          </div>
+
+          <!-- Simulación interactiva de pliegues / caras del impreso -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              onclick="selectFoldPanel(1, 'Cara 1–2 · Portada plegada', 'Abre el pliego en papel airpa: la repetición de ECOS marca el primer umbral del programa de mano.')"
+              class="panel-fold p-3.5 rounded-2xl border border-bordeSuave bg-papel text-left space-y-1"
+            >
+              <span class="text-[11px] font-bold uppercase text-grisEditorial">Pliegue 01</span>
+              <div class="font-ecos font-bold text-sm text-tinta">Caras 1 y 2</div>
+              <p class="text-xs text-grisEditorial">Umbral y repetición tipográfica.</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="selectFoldPanel(2, 'Cara 3–4 · Santa María de Timbiquí → Cali', 'Recorrido geográfico y afectivo desde Santa María de Timbiquí, Timbiquí, Cauca, hasta Cali.')"
+              class="panel-fold p-3.5 rounded-2xl border border-bordeSuave bg-papel text-left space-y-1"
+            >
+              <span class="text-[11px] font-bold uppercase text-grisEditorial">Pliegue 02</span>
+              <div class="font-ecos font-bold text-sm text-tinta">Timbiquí → Cali</div>
+              <p class="text-xs text-grisEditorial">Mapa del trayecto y memoria.</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="selectFoldPanel(3, 'Cara 5–6 · “El retorno”', 'Pieza clave en el recorrido: el movimiento de ida y vuelta, la materia y las voces que regresan.')"
+              class="panel-fold p-3.5 rounded-2xl border border-bordeSuave bg-papel text-left space-y-1"
+            >
+              <span class="text-[11px] font-bold uppercase text-grisEditorial">Pliegue 03</span>
+              <div class="font-ecos font-bold text-sm text-tinta">“El retorno”</div>
+              <p class="text-xs text-grisEditorial">Obra y resonancia del viaje.</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="selectFoldPanel(4, 'Cara 7–8 · Enlace y cierre', 'Reverso del impreso con acceso al enlace donde se actualizarán los detalles del lanzamiento oficial.')"
+              class="panel-fold p-3.5 rounded-2xl border border-bordeSuave bg-papel text-left space-y-1"
+            >
+              <span class="text-[11px] font-bold uppercase text-grisEditorial">Pliegue 04</span>
+              <div class="font-ecos font-bold text-sm text-tinta">Caras 7 y 8</div>
+              <p class="text-xs text-grisEditorial">Enlace de seguimiento y cierre.</p>
+            </button>
+          </div>
+
+          <div id="foldDetailBox" class="p-4 rounded-2xl bg-tinta text-papel text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong id="foldDetailTitle" class="font-ecos">Cara 3–4 · Santa María de Timbiquí → Cali</strong>
+              <p id="foldDetailText" class="text-papel/85 text-xs sm:text-sm mt-0.5">
+                Recorrido geográfico y afectivo desde Santa María de Timbiquí, Timbiquí, Cauca, hasta Cali.
+              </p>
+            </div>
+            <span class="text-xs uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/25 self-start sm:self-center">
+              8 caras · Carta
+            </span>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Santa María de Timbiquí (Timbiquí, Cauca) hasta Cali</span>
+            <span class="font-bold text-tinta">Comité de diseño</span>
+          </div>
+        </div>
+
+        <!-- DIAPOSITIVA 7: CIERRE — LANZAMIENTO OFICIAL -->
+        <div data-slide="6" class="slide-panel hidden space-y-6 my-auto">
+          <div class="space-y-2 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+              Cierre de la presentación
+            </p>
+            <h2 class="font-ecos font-extrabold text-3xl sm:text-5xl text-tinta">
+              Lanzamiento oficial
+            </h2>
+            <p class="text-base sm:text-lg text-grisEditorial leading-relaxed">
+              La <strong>fecha y lugar del lanzamiento oficial están por confirmar</strong> y podrán consultarse en el <strong>enlace del reverso del impreso</strong>. Al terminar la presentación en modo automático, esta pantalla permanece estática para facilitar la conversación.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Contacto directo con FAVA Editorial -->
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-3">
+              <h3 class="font-ecos font-bold text-lg text-tinta">Escribir a FAVA Editorial</h3>
+              <p class="text-sm text-grisEditorial">
+                ¿Quieres resolver dudas sobre convocatorias, repositorios o participación en ECOS?
+              </p>
+              <button
+                type="button"
+                onclick="navigateToView('contact')"
+                class="px-4 py-2.5 rounded-xl bg-tinta text-papel font-bold text-sm hover:opacity-90 transition"
+              >
+                Ir a “Quiero que me contacten”
+              </button>
+            </div>
+
+            <!-- Espacio abierto para comentarios o intervenciones -->
+            <div class="p-5 rounded-2xl bg-papel border border-bordeSuave space-y-3">
+              <h3 class="font-ecos font-bold text-lg text-tinta">Espacio para comentarios e intervenciones</h3>
+              <div class="flex gap-2">
+                <input
+                  id="closingCommentInput"
+                  type="text"
+                  placeholder="Deja un comentario o pregunta para la charla..."
+                  class="flex-1 rounded-xl border border-bordeSuave bg-white px-3 py-2 text-sm text-tinta focus:outline-none focus:border-tinta"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addClosingComment(); }"
+                />
+                <button
+                  type="button"
+                  onclick="addClosingComment()"
+                  class="px-3.5 py-2 rounded-xl border border-tinta bg-white hover:bg-tinta hover:text-papel font-bold text-sm transition"
+                >
+                  Anotar
+                </button>
+              </div>
+              <ul id="closingCommentsList" class="space-y-1.5 text-xs sm:text-sm text-tinta max-h-28 overflow-y-auto"></ul>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-bordeSuave flex items-center justify-between text-xs text-grisEditorial">
+            <span>Enlace disponible en el reverso del impreso</span>
+            <span class="font-bold text-tinta">Comité FAVA</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Barra inferior de navegación táctil (muy cómoda en celular < 768px) -->
+      <div class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-papel/95 backdrop-blur-md border-t border-bordeSuave px-4 py-2.5 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="prevSlide()"
+          class="flex-1 py-2.5 rounded-xl border border-tinta bg-white text-tinta font-bold text-sm"
+        >
+          ← Anterior
+        </button>
+        <span id="mobileSlideIndicator" class="text-xs font-bold text-grisEditorial px-1">1/7</span>
+        <button
+          type="button"
+          onclick="nextSlide()"
+          class="flex-1 py-2.5 rounded-xl bg-tinta text-papel font-bold text-sm"
+        >
+          Siguiente →
+        </button>
       </div>
+      <div class="h-14 md:hidden"></div>
     </section>
 
-    <!-- 3. Quiénes y cómo -->
-    <section class="slide" data-slide="2">
-      <span class="role-badge">Coordinadora · Pantalla 3</span>
-      <h2>Quiénes y cómo</h2>
-      <p class="lead">Dirigida a trabajos de grado laureados y meritorios de Artes Plásticas (ventana inicial de los últimos 5 años, comenzando por el último laureado).</p>
-      <div class="pill-list">
-        <span class="pill">1. Convocatoria y verificación legal</span>
-        <span class="pill">2. Edición de textos y curaduría de imagen</span>
-        <span class="pill">3. Diseño editorial</span>
-        <span class="pill">4. Publicación</span>
+    <!-- -------------------------------------------------------
+         VISTA 3: QUIERO QUE ME CONTACTEN (FAVA EDITORIAL)
+         ------------------------------------------------------- -->
+    <section id="view-contact" class="view-section hidden max-w-2xl mx-auto space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs uppercase tracking-[0.2em] font-bold text-grisEditorial">
+          FAVA Editorial · Bellas Artes
+        </p>
+        <h2 class="font-ecos font-extrabold text-3xl sm:text-4xl text-tinta">
+          Quiero que me contacten
+        </h2>
+        <p class="text-sm sm:text-base text-grisEditorial">
+          Completa tus datos para enviar un mensaje directo a <strong>FAVA Editorial</strong> (abre tu cliente de correo con el mensaje preparado y guarda un registro local de confirmación).
+        </p>
       </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Explicar criterios de selección (últimos 5 años, iniciando por el último laureado) y las cuatro fases del flujo editorial.
-      </div>
+
+      <form id="contactFavaForm" onsubmit="handleContactSubmit(event)" class="rounded-3xl border border-bordeSuave bg-white/85 p-5 sm:p-7 space-y-4 shadow-sm">
+        <div>
+          <label for="contactName" class="block text-sm font-bold text-tinta mb-1">Nombre</label>
+          <input
+            id="contactName"
+            type="text"
+            required
+            placeholder="Tu nombre completo"
+            class="w-full rounded-xl border border-bordeSuave bg-papel px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-tinta"
+          />
+        </div>
+
+        <div>
+          <label for="contactEmail" class="block text-sm font-bold text-tinta mb-1">Correo</label>
+          <input
+            id="contactEmail"
+            type="email"
+            required
+            placeholder="tu.correo@ejemplo.com"
+            class="w-full rounded-xl border border-bordeSuave bg-papel px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-tinta"
+          />
+        </div>
+
+        <div>
+          <label for="contactProfile" class="block text-sm font-bold text-tinta mb-1">Perfil / Egresado o interesado</label>
+          <select
+            id="contactProfile"
+            class="w-full rounded-xl border border-bordeSuave bg-papel px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-tinta"
+          >
+            <option value="Egresado o egresada de Bellas Artes">Egresado o egresada de Bellas Artes</option>
+            <option value="Estudiante de Artes Visuales y Aplicadas">Estudiante de Artes Visuales y Aplicadas</option>
+            <option value="Docente o asesor">Docente o asesor</option>
+            <option value="Persona interesada / público general">Persona interesada / público general</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="contactMessage" class="block text-sm font-bold text-tinta mb-1">Mensaje</label>
+          <textarea
+            id="contactMessage"
+            rows="4"
+            required
+            placeholder="Cuéntanos en qué estás interesada o interesado..."
+            class="w-full rounded-xl border border-bordeSuave bg-papel px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-tinta"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button
+            type="submit"
+            class="px-5 py-3 rounded-2xl bg-tinta text-papel font-bold text-sm hover:opacity-90 transition"
+          >
+            Enviar a FAVA Editorial
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateToView('home')"
+            class="px-4 py-2.5 rounded-2xl border border-bordeSuave bg-papel hover:border-tinta font-semibold text-sm text-tinta transition"
+          >
+            Volver al inicio
+          </button>
+        </div>
+
+        <div id="contactFeedbackBox" class="hidden p-4 rounded-2xl bg-papel border border-tinta text-sm text-tinta space-y-1"></div>
+      </form>
     </section>
 
-    <!-- 4. Primera entrega -->
-    <section class="slide" data-slide="3">
-      <span class="role-badge">Coordinadora · Pantalla 4</span>
-      <h2>Primera entrega: Viaje en el tiempo</h2>
-      <p class="lead">Eblin Grueso Cuero (2024) · <em>«Somos memoria y somos eco».</em></p>
-      <div class="wire-box">
-        [Boceto sin imagen] Cita destacada de la obra y transición hacia el enfoque de diseño, marca e impreso.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Presentar la primera entrega y dar paso a la intervención sobre el eco, la marca y el impreso.
-      </div>
-    </section>
+    <!-- -------------------------------------------------------
+         VISTA 4: LANZAMIENTO (PRÓXIMAMENTE CON ECO INTERACTIVO)
+         ------------------------------------------------------- -->
+    <section id="view-launch" class="view-section hidden space-y-6">
+      <div
+        id="launchEchoCanvas"
+        onclick="triggerInteractiveRipple(event, 'launchEchoCanvas', 659.25)"
+        class="relative min-h-[420px] sm:min-h-[460px] rounded-3xl border border-bordeSuave bg-white/85 p-6 sm:p-10 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer select-none shadow-sm"
+      >
+        <div class="relative z-10 max-w-xl space-y-4">
+          <span class="inline-block text-xs uppercase tracking-[0.22em] font-bold px-3 py-1 rounded-full bg-papel border border-bordeSuave text-grisEditorial">
+            Próximamente · ECOS
+          </span>
 
-    <!-- 5. El eco -->
-    <section class="slide" data-slide="4">
-      <span class="role-badge">Tu parte · Pantalla 5</span>
-      <h2>¿Qué palabra les viene cuando piensan en eco?</h2>
-      <p class="lead">El eco rebota, se fragmenta y vuelve como memoria: la voz se emite y resuena en un territorio o cuerpo que la recibe.</p>
-      <div class="wire-box">
-        [Boceto interactivo] Cada toque o movimiento emite ondas que se debilitan y se dispersan.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Preguntar «¿Qué palabra les viene cuando piensan en eco?», conectar con «Somos memoria y somos eco» y cerrar con: «Yo no puedo repetirles las 80 páginas, pero sí un fragmento de lo que entendí».
-      </div>
-    </section>
+          <h2 class="font-ecos font-black text-4xl sm:text-6xl text-tinta">
+            Lanzamiento oficial
+          </h2>
 
-    <!-- 6. La marca -->
-    <section class="slide" data-slide="5">
-      <span class="role-badge">Tu parte · Pantalla 6</span>
-      <h2>La marca: ECOS</h2>
-      <p class="lead">Repetición que se desvanece, círculos como ondas y como anillos, y paleta tierra.</p>
-      <div class="wire-box">
-        [Boceto conceptual] Repetición tipográfica desvaneciéndose + anillos concéntricos + muestras de tonos tierra.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Explicar la lógica de la marca: ondas que se extienden, anillos que marcan tiempo/crecimiento y paleta tierra.
-      </div>
-    </section>
+          <p class="text-base sm:text-lg text-grisEditorial leading-relaxed">
+            La fecha y el lugar del lanzamiento oficial están por confirmarse y se compartirán en el <strong>enlace del reverso del impreso</strong>.
+          </p>
 
-    <!-- 7. El impreso -->
-    <section class="slide" data-slide="6">
-      <span class="role-badge">Tu parte · Pantalla 7</span>
-      <h2>El impreso: papel Earthpack</h2>
-      <p class="lead">Hoja tamaño carta plegable en 8 caras que se abre como mapa; pieza física, coleccionable y adelanto de la entrega.</p>
-      <div class="wire-box">
-        [Boceto esquemático] 8 caras plegables (fanzine / programa de mano) → Despliegue en mapa.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Mostrar cómo funciona el plegado en papel Earthpack, su valor táctil/coleccionable y su carácter de adelanto previo.
-      </div>
-    </section>
+          <p class="text-xs sm:text-sm text-tinta/75 font-semibold">
+            Haz clic o toca en cualquier punto de este espacio para lanzar ondas de eco.
+          </p>
 
-    <!-- 8. Mapa del recorrido -->
-    <section class="slide" data-slide="7">
-      <span class="role-badge">Tu parte · Pantalla 8</span>
-      <h2>Mapa del recorrido</h2>
-      <p class="lead">Santa María → Timbiquí, Cauca → Buenaventura → Cali.</p>
-      <div class="pill-list">
-        <button type="button" class="zona-btn" data-zona="Santa María (sonido ambiente 1)">Santa María</button>
-        <button type="button" class="zona-btn" data-zona="Timbiquí, Cauca (sonido ambiente 2)">Timbiquí, Cauca</button>
-        <button type="button" class="zona-btn" data-zona="Buenaventura (sonido ambiente 3)">Buenaventura</button>
-        <button type="button" class="zona-btn" data-zona="Cali (sonido ambiente 4)">Cali</button>
-      </div>
-      <div class="wire-box" id="zona-detalle">
-        [Boceto de mapa] Selecciona o toca un punto del recorrido para simular su capa sonora y de notas.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Recorrer los puntos del mapa y cómo cada zona se vincula a memorias y sonidos del territorio.
-      </div>
-    </section>
-
-    <!-- 9. Cierre y convocatoria -->
-    <section class="slide" data-slide="8">
-      <span class="role-badge">Cierre · Pantalla 9</span>
-      <h2>¿Quieres ser el próximo eco?</h2>
-      <p class="lead">Lanzamiento oficial: <strong>Próximamente</strong> (fecha y lugar por confirmar).</p>
-      <div class="actions-row">
-        <a class="btn-link primary" href="mailto:favaeditorial@bellasartes.edu.co?subject=Contacto%20L%C3%ADnea%20Editorial%20ECOS">
-          Escribir a FAVA Editorial
-        </a>
-        <!-- Reemplaza '#' con tu enlace real de Tally cuando lo tengas -->
-        <a class="btn-link" href="#formulario-tally" id="enlace-tally" target="_blank" rel="noopener">
-          Abrir formulario (Tally)
-        </a>
-      </div>
-      <div class="wire-box">
-        [Boceto de cierre] Espacio abierto para comentarios o intervenciones del público (cada toque deja ondas).
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Invitar a egresados laureados y meritorios a comunicarse al correo o formulario y abrir el espacio de diálogo.
+          <div class="pt-3 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onclick="event.stopPropagation(); startEditorialPresentation();"
+              class="px-4 py-2.5 rounded-2xl bg-tinta text-papel font-bold text-sm hover:opacity-90 transition"
+            >
+              Ver línea editorial
+            </button>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); navigateToView('contact');"
+              class="px-4 py-2.5 rounded-2xl border border-tinta bg-papel text-tinta font-bold text-sm hover:bg-tinta hover:text-papel transition"
+            >
+              Quiero que me contacten
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="nav-bar">
-    <button id="prev-btn" type="button">← Anterior</button>
-    <div class="dots" id="dots"></div>
-    <button id="next-btn" type="button">Siguiente →</button>
-  </footer>
-
+  <!-- =========================================================
+       LÓGICA DE NAVEGACIÓN, TEMPORIZADOR (<= 8 MIN) Y WEB AUDIO
+       ========================================================= -->
   <script>
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    const dotsContainer = document.getElementById('dots');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const ondasLayer = document.getElementById('ondas-layer');
-    let current = 0;
+    // Constantes de configuración (máximo 8 minutos = 480 segundos)
+    const MAX_SESSION_SECONDS = 480;
+    const TOTAL_SLIDES = 7;
 
-    slides.forEach((_, idx) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'dot' + (idx === 0 ? ' active' : '');
-      dot.setAttribute('aria-label', `Ir a pantalla ${idx + 1}`);
-      dot.addEventListener('click', () => goTo(idx));
-      dotsContainer.appendChild(dot);
+    // Estado global de la aplicación
+    const state = {
+      currentView: 'home',       // 'home' | 'presentation' | 'contact' | 'launch'
+      currentSlide: 0,           // 0 a 6
+      mode: 'manual',            // 'manual' | 'auto'
+      remainingSeconds: MAX_SESSION_SECONDS,
+      timerRunning: false,
+      ecoEnabled: true,          // Eco / Audio On / Off
+      quickMuted: false,         // Silencio rápido mientras habla
+      autoFinished: false,       // Se vuelve true al llegar a la última diapositiva en modo auto
+      audioCtx: null,
+      masterGain: null,
+      cicadaLoopTimer: null,
+      customAudioUrl: null,
+      customAudioEl: null,
+      customAudioSource: null,
+      unlockedByGesture: false,
+    };
+
+    let timerIntervalId = null;
+    let autoAdvanceTimeoutId = null;
+    let toastTimeoutId = null;
+
+    // Inicialización al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      buildSlidePills();
+      updateSlideUI();
+      updateTimerDisplay();
+      setupKeyboardNavigation();
+      setupTouchSwipe();
+      setupFirstGestureUnlock();
+      renderInitialClosingComments();
+      updateAudioStatusBadge();
+      // Ondas iniciales suaves en la portada
+      spawnRippleAt(200, 180, 'homeRipplePad', false);
     });
 
-    function goTo(idx) {
-      current = (idx + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle('active', i === current));
-      Array.from(dotsContainer.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    // Notificación flotante accesible (sin alert ni confirm)
+    function showToast(message) {
+      const box = document.getElementById('toastNotice');
+      box.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
     }
 
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    nextBtn.addEventListener('click', () => goTo(current + 1));
+    function updateAudioStatusBadge() {
+      const badge = document.getElementById('audioEngineStatusBadge');
+      if (!badge) return;
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') goTo(current + 1);
-      if (e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(current - 1);
-    });
-
-    // Ondas al hacer clic/toque y movimiento sutil en escritorio
-    function crearOnda(x, y) {
-      const el = document.createElement('span');
-      el.className = 'onda';
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      ondasLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1500);
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      crearOnda(e.clientX, e.clientY);
-    });
-
-    let lastMove = 0;
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const now = Date.now();
-      if (now - lastMove > 140) {
-        lastMove = now;
-        crearOnda(e.clientX, e.clientY);
+      if (state.quickMuted) {
+        badge.textContent = 'Silenciado';
+        badge.className = 'px-2.5 py-1 rounded-xl border border-amber-400 bg-amber-100 text-[11px] font-bold text-tinta';
+        return;
       }
-    });
 
-    // Interacción de zonas en pantalla 8
-    const zonaDetalle = document.getElementById('zona-detalle');
-    document.querySelectorAll('.zona-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        zonaDetalle.textContent = `[Boceto] Hito activo: ${btn.dataset.zona} — aquí irá la foto, nota del recorrido y audio de 15–20 s de esta zona.`;
-      });
-    });
+      if (!state.ecoEnabled) {
+        badge.textContent = 'Eco apagado';
+        badge.className = 'px-2.5 py-1 rounded-xl border border-bordeSuave bg-white/70 text-[11px] font-bold text-grisEditorial';
+        return;
+      }
 
-    // Audio ambiente apagado por defecto (cumple políticas de navegador y QR)
-    // Para usar tus propios archivos .mp3/.wav, reemplaza el sintetizador por <audio loop>
-    let audioCtx = null;
-    let ambientGain = null;
-    let audioOn = false;
-    const btnAudio = document.getElementById('btn-audio');
+      if (!state.unlockedByGesture || !state.audioCtx || state.audioCtx.state !== 'running') {
+        badge.textContent = 'Audio listo — toca para activar';
+        badge.className = 'px-2.5 py-1 rounded-xl border border-bordeSuave bg-white text-[11px] font-bold text-tinta';
+        return;
+      }
 
-    btnAudio.addEventListener('click', () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = audioCtx.sampleRate * 2;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
+      badge.textContent = state.customAudioEl ? 'Cigarra activa (Audio local)' : 'Cigarra activa';
+      badge.className = 'px-2.5 py-1 rounded-xl border border-tinta bg-tinta text-[11px] font-bold text-papel';
+    }
+
+    // Desbloqueo estricto del AudioContext en el primer gesto del usuario
+    function setupFirstGestureUnlock() {
+      const unlockHandler = async () => {
+        await unlockAudioContextStrict();
+        if (state.unlockedByGesture && state.ecoEnabled && !state.quickMuted) {
+          startCicadaEngine();
         }
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
+      };
 
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 520;
-        filter.Q.value = 0.7;
+      ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, unlockHandler, { passive: true });
+      });
+    }
 
-        ambientGain = audioCtx.createGain();
-        ambientGain.gain.value = 0.03;
+    async function unlockAudioContextStrict() {
+      try {
+        if (!state.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          state.audioCtx = new AudioContextClass();
+        }
 
-        noise.connect(filter);
-        filter.connect(ambientGain);
-        ambientGain.connect(audioCtx.destination);
-        noise.start();
+        if (!state.masterGain && state.audioCtx) {
+          state.masterGain = state.audioCtx.createGain();
+          state.masterGain.gain.setValueAtTime(0.45, state.audioCtx.currentTime);
+          state.masterGain.connect(state.audioCtx.destination);
+        }
+
+        if (
+          state.audioCtx.state === 'suspended' ||
+          state.audioCtx.state === 'interrupted'
+        ) {
+          await state.audioCtx.resume();
+        }
+
+        if (state.audioCtx.state === 'running') {
+          state.unlockedByGesture = true;
+        }
+        updateAudioStatusBadge();
+        return state.audioCtx;
+      } catch (err) {
+        updateAudioStatusBadge();
+        return null;
+      }
+    }
+
+    function applyMasterGainState() {
+      if (!state.audioCtx || !state.masterGain) return;
+      const now = state.audioCtx.currentTime;
+      const targetGain = (!state.ecoEnabled || state.quickMuted) ? 0.0001 : 0.45;
+      state.masterGain.gain.cancelScheduledValues(now);
+      state.masterGain.gain.setTargetAtTime(targetGain, now, 0.03);
+    }
+
+    // Carga de archivo de audio local (MP3, WAV, OGG, etc.)
+    async function handleCicadaAudioFile(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      await unlockAudioContextStrict();
+      stopCicadaEngine();
+
+      if (state.customAudioUrl) {
+        URL.revokeObjectURL(state.customAudioUrl);
       }
 
-      audioOn = !audioOn;
-      if (audioOn) {
-        audioCtx.resume();
-        ambientGain.gain.value = 0.03;
-        btnAudio.textContent = 'Escuchar el territorio: ON';
+      state.customAudioUrl = URL.createObjectURL(file);
+      const audioEl = new Audio(state.customAudioUrl);
+      audioEl.loop = true;
+      audioEl.volume = 0.85;
+      state.customAudioEl = audioEl;
+
+      if (state.audioCtx && state.masterGain) {
+        try {
+          state.customAudioSource = state.audioCtx.createMediaElementSource(audioEl);
+          state.customAudioSource.connect(state.masterGain);
+        } catch (err) {
+          // Si ya está conectado o falla el nodo, el elemento de audio sigue sonando directo
+        }
+      }
+
+      if (state.ecoEnabled && !state.quickMuted) {
+        try {
+          await audioEl.play();
+        } catch (err) {
+          // Se reproducirá en el siguiente gesto si el navegador lo exige
+        }
+      }
+
+      updateAudioStatusBadge();
+      showToast(`Audio cargado: ${file.name}`);
+    }
+
+    // Motor de cigarra sintético realista con ráfagas, trino en 3.8–7.5 kHz y eco
+    function triggerCicadaBurst(ctx, destination) {
+      if (!ctx || !destination || ctx.state !== 'running') return;
+      if (!state.ecoEnabled || state.quickMuted) return;
+
+      const now = ctx.currentTime;
+      const burstDuration = 0.55 + Math.random() * 0.45;
+      const pulseRate = 28 + Math.random() * 14; // Pulsos rápidos tipo "chirrido/trino" de cigarra
+      const totalPulses = Math.floor(burstDuration * pulseRate);
+
+      // Bus de eco/reverberación sutil para la identidad ECOS
+      const dryGain = ctx.createGain();
+      dryGain.gain.setValueAtTime(0.32, now);
+
+      const delayNode = ctx.createDelay(1.0);
+      delayNode.delayTime.setValueAtTime(0.22, now);
+
+      const feedbackGain = ctx.createGain();
+      feedbackGain.gain.setValueAtTime(0.28, now);
+
+      const wetFilter = ctx.createBiquadFilter();
+      wetFilter.type = 'bandpass';
+      wetFilter.frequency.setValueAtTime(4600, now);
+      wetFilter.Q.setValueAtTime(1.8, now);
+
+      const wetGain = ctx.createGain();
+      wetGain.gain.setValueAtTime(0.16, now);
+
+      dryGain.connect(destination);
+      delayNode.connect(wetFilter);
+      wetFilter.connect(feedbackGain);
+      feedbackGain.connect(delayNode);
+      wetFilter.connect(wetGain);
+      wetGain.connect(destination);
+
+      // Armónicos característicos de cigarra en el rango 3.8 kHz – 7.5 kHz
+      const f1 = 4100 + Math.random() * 700;
+      const f2 = 6200 + Math.random() * 1100;
+
+      const carrier1 = ctx.createOscillator();
+      carrier1.type = 'sawtooth';
+      carrier1.frequency.setValueAtTime(f1, now);
+
+      const carrier2 = ctx.createOscillator();
+      carrier2.type = 'square';
+      carrier2.frequency.setValueAtTime(f2, now);
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime((f1 + f2) * 0.5, now);
+      bandpass.Q.setValueAtTime(2.4, now);
+
+      // Envolvente de pulsos de cigarra
+      const pulseEnv = ctx.createGain();
+      pulseEnv.gain.setValueAtTime(0.0001, now);
+
+      for (let i = 0; i < totalPulses; i++) {
+        const t = now + i / pulseRate;
+        const progress = i / Math.max(1, totalPulses);
+        // Curva de entrada y salida orgánica de cada ráfaga de cigarra
+        const envelopeShape = Math.sin(Math.min(1, progress) * Math.PI);
+        const peak = Math.max(0.02, 0.24 * envelopeShape);
+
+        pulseEnv.gain.setValueAtTime(0.0001, t);
+        pulseEnv.gain.linearRampToValueAtTime(peak, t + (0.35 / pulseRate));
+        pulseEnv.gain.exponentialRampToValueAtTime(0.001, t + (0.92 / pulseRate));
+      }
+
+      const stopTime = now + burstDuration + 0.08;
+      pulseEnv.gain.setValueAtTime(0.0001, stopTime);
+
+      carrier1.connect(bandpass);
+      carrier2.connect(bandpass);
+      bandpass.connect(pulseEnv);
+      pulseEnv.connect(dryGain);
+      pulseEnv.connect(delayNode);
+
+      carrier1.start(now);
+      carrier2.start(now);
+      carrier1.stop(stopTime);
+      carrier2.stop(stopTime);
+
+      setTimeout(() => {
+        try {
+          carrier1.disconnect();
+          carrier2.disconnect();
+          bandpass.disconnect();
+          pulseEnv.disconnect();
+          dryGain.disconnect();
+          delayNode.disconnect();
+          wetFilter.disconnect();
+          feedbackGain.disconnect();
+          wetGain.disconnect();
+        } catch (e) {
+          // Limpieza segura
+        }
+      }, Math.ceil((burstDuration + 1.2) * 1000));
+    }
+
+    function startCicadaEngine() {
+      if (!state.ecoEnabled || state.quickMuted) return;
+
+      if (state.customAudioEl) {
+        state.customAudioEl.play().catch(() => {});
+        updateAudioStatusBadge();
+        return;
+      }
+
+      if (!state.audioCtx || state.audioCtx.state !== 'running' || !state.masterGain) return;
+      if (state.cicadaLoopTimer) return;
+
+      triggerCicadaBurst(state.audioCtx, state.masterGain);
+      state.cicadaLoopTimer = setInterval(() => {
+        if (!state.ecoEnabled || state.quickMuted) return;
+        if (state.audioCtx && state.audioCtx.state === 'running' && state.masterGain) {
+          triggerCicadaBurst(state.audioCtx, state.masterGain);
+        }
+      }, 1550);
+
+      updateAudioStatusBadge();
+    }
+
+    function stopCicadaEngine() {
+      if (state.cicadaLoopTimer) {
+        clearInterval(state.cicadaLoopTimer);
+        state.cicadaLoopTimer = null;
+      }
+      if (state.customAudioEl && !state.customAudioEl.paused) {
+        state.customAudioEl.pause();
+      }
+      updateAudioStatusBadge();
+    }
+
+    async function playEchoTone(baseFreq = 440) {
+      if (!state.ecoEnabled || state.quickMuted) return;
+      try {
+        const ctx = await unlockAudioContextStrict();
+        if (!ctx || ctx.state !== 'running' || !state.masterGain) return;
+
+        startCicadaEngine();
+
+        // Dos repeticiones suaves (onda directa + eco atenuado y levemente desplazado)
+        [0, 0.24].forEach((delay, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          const freq = idx === 0 ? baseFreq : baseFreq * 0.985;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+          const peakGain = idx === 0 ? 0.08 : 0.045;
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(peakGain, ctx.currentTime + delay + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.75);
+
+          osc.connect(gain);
+          gain.connect(state.masterGain);
+
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + 0.8);
+        });
+      } catch (err) {
+        // Falla silenciosa si el navegador restringe audio
+      }
+    }
+
+    async function toggleEcoAudio() {
+      state.ecoEnabled = !state.ecoEnabled;
+      const btn = document.getElementById('btnEcoToggle');
+      const label = document.getElementById('ecoStatusLabel');
+      const dot = document.getElementById('ecoStatusDot');
+
+      if (state.ecoEnabled) {
+        await unlockAudioContextStrict();
+        applyMasterGainState();
+        startCicadaEngine();
+        label.textContent = 'On';
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-tinta font-semibold transition bg-tinta text-papel';
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+        playEchoTone(523.25);
+        showToast('Eco / Audio activado');
       } else {
-        ambientGain.gain.value = 0;
-        btnAudio.textContent = 'Escuchar el territorio: OFF';
+        stopCicadaEngine();
+        applyMasterGainState();
+        label.textContent = 'Off';
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-bordeSuave bg-white/80 text-tinta font-semibold transition';
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-neutral-400';
+        showToast('Eco / Audio desactivado');
       }
-    });
+      updateAudioStatusBadge();
+    }
+
+    async function toggleQuickMute() {
+      state.quickMuted = !state.quickMuted;
+      const label = document.getElementById('muteLabel');
+      const btn = document.getElementById('btnMuteQuick');
+
+      if (state.quickMuted) {
+        stopCicadaEngine();
+        applyMasterGainState();
+        label.textContent = 'Silenciado (Hablando)';
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-tinta bg-amber-100 text-tinta font-bold transition';
+        showToast('Silencio rápido activado para hablar');
+      } else {
+        await unlockAudioContextStrict();
+        applyMasterGainState();
+        if (state.ecoEnabled) {
+          startCicadaEngine();
+        }
+        label.textContent = 'Hablar (Sin sonido)';
+        btn.className = 'px-2.5 py-1.5 rounded-xl border border-bordeSuave bg-white/80 hover:bg-white text-tinta font-semibold transition';
+        showToast('Sonido habilitado según estado de Eco');
+      }
+      updateAudioStatusBadge();
+    }
+
+    // Cambio de vista principal
+    function navigateToView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+      playEchoTone(392);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startEditorialPresentation() {
+      state.currentSlide = 0;
+      state.autoFinished = false;
+      updateSlideUI();
+      navigateToView('presentation');
+      if (state.mode === 'auto') {
+        startAutoModeCycle();
+      }
+    }
+
+    // Construcción de indicadores de diapositivas
+    function buildSlidePills() {
+      const container = document.getElementById('slidePills');
+      container.innerHTML = '';
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = `${i + 1}`;
+        b.onclick = () => goToSlide(i);
+        b.className = 'w-7 h-7 rounded-lg text-xs font-bold border transition';
+        b.dataset.pillIndex = i;
+        container.appendChild(b);
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      state.currentSlide = index;
+      updateSlideUI();
+      playEchoTone(440 + index * 28);
+
+      // Si llega a la última diapositiva en modo automático, permanece estática
+      if (state.mode === 'auto' && index === TOTAL_SLIDES - 1) {
+        state.autoFinished = true;
+        clearTimeout(autoAdvanceTimeoutId);
+        showToast('Última diapositiva: permanece estática');
+      } else if (state.mode === 'auto' && !state.autoFinished) {
+        scheduleNextAutoSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (state.currentSlide < TOTAL_SLIDES - 1) {
+        goToSlide(state.currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (state.currentSlide > 0) {
+        goToSlide(state.currentSlide - 1);
+      }
+    }
+
+    function updateSlideUI() {
+      document.querySelectorAll('.slide-panel').forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== state.currentSlide);
+      });
+
+      const counterText = `${state.currentSlide + 1} / ${TOTAL_SLIDES}`;
+      document.getElementById('slideCounterText').textContent = counterText;
+      document.getElementById('mobileSlideIndicator').textContent = `${state.currentSlide + 1}/${TOTAL_SLIDES}`;
+
+      document.getElementById('btnPrevSlide').disabled = state.currentSlide === 0;
+      document.getElementById('btnNextSlide').disabled = state.currentSlide === TOTAL_SLIDES - 1;
+
+      document.querySelectorAll('#slidePills button').forEach((pill, idx) => {
+        if (idx === state.currentSlide) {
+          pill.className = 'w-7 h-7 rounded-lg text-xs font-bold border border-tinta bg-tinta text-papel transition';
+        } else {
+          pill.className = 'w-7 h-7 rounded-lg text-xs font-bold border border-bordeSuave bg-papel text-tinta hover:border-tinta transition';
+        }
+      });
+    }
+
+    // Modo Manual vs Automático (tope máximo de 8 minutos = 480s)
+    function setPresentationMode(newMode) {
+      state.mode = newMode;
+      const btnManual = document.getElementById('btnModeManual');
+      const btnAuto = document.getElementById('btnModeAuto');
+
+      clearTimeout(autoAdvanceTimeoutId);
+
+      if (newMode === 'auto') {
+        btnAuto.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition bg-tinta text-papel';
+        btnManual.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition text-tinta hover:bg-black/5';
+
+        if (state.currentView !== 'presentation') {
+          state.currentSlide = 0;
+          state.autoFinished = false;
+          navigateToView('presentation');
+          updateSlideUI();
+        }
+
+        if (state.remainingSeconds <= 0) {
+          resetTimer(MAX_SESSION_SECONDS);
+        }
+        state.timerRunning = true;
+        ensureSessionTimerInterval();
+        updateTimerToggleLabel();
+
+        if (state.currentSlide < TOTAL_SLIDES - 1) {
+          state.autoFinished = false;
+          scheduleNextAutoSlide();
+          showToast('Modo automático activado (máx. 8 min)');
+        } else {
+          state.autoFinished = true;
+          showToast('Ya estás en el cierre: permanece estática');
+        }
+      } else {
+        btnManual.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition bg-tinta text-papel';
+        btnAuto.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition text-tinta hover:bg-black/5';
+        clearTimeout(autoAdvanceTimeoutId);
+        showToast('Modo manual activado');
+      }
+    }
+
+    function scheduleNextAutoSlide() {
+      clearTimeout(autoAdvanceTimeoutId);
+      if (state.mode !== 'auto' || state.autoFinished || !state.timerRunning) return;
+      if (state.currentSlide >= TOTAL_SLIDES - 1) {
+        state.autoFinished = true;
+        return;
+      }
+
+      // Distribuye el tiempo restante entre las diapositivas restantes, con un intervalo cómodo
+      const remainingSlides = TOTAL_SLIDES - 1 - state.currentSlide;
+      const computedStep = Math.floor(state.remainingSeconds / Math.max(1, remainingSlides + 1));
+      const stepMs = Math.max(8000, Math.min(65000, computedStep * 1000));
+
+      autoAdvanceTimeoutId = setTimeout(() => {
+        if (state.mode === 'auto' && state.timerRunning && state.currentSlide < TOTAL_SLIDES - 1) {
+          goToSlide(state.currentSlide + 1);
+        }
+      }, stepMs);
+    }
+
+    // Temporizador de apoyo (máximo 8 minutos = 480 segundos)
+    function ensureSessionTimerInterval() {
+      if (timerIntervalId) return;
+      timerIntervalId = setInterval(() => {
+        if (!state.timerRunning) return;
+        if (state.remainingSeconds > 0) {
+          state.remainingSeconds -= 1;
+          updateTimerDisplay();
+        } else {
+          state.timerRunning = false;
+          clearTimeout(autoAdvanceTimeoutId);
+          updateTimerToggleLabel();
+          showToast('Tiempo máximo de 8:00 cumplido');
+        }
+      }, 1000);
+    }
+
+    function toggleTimerRunning() {
+      if (!state.timerRunning && state.remainingSeconds <= 0) {
+        state.remainingSeconds = MAX_SESSION_SECONDS;
+      }
+      state.timerRunning = !state.timerRunning;
+      ensureSessionTimerInterval();
+      updateTimerToggleLabel();
+
+      if (state.timerRunning && state.mode === 'auto' && !state.autoFinished) {
+        scheduleNextAutoSlide();
+      } else if (!state.timerRunning) {
+        clearTimeout(autoAdvanceTimeoutId);
+      }
+    }
+
+    function resetTimer(seconds = MAX_SESSION_SECONDS) {
+      state.remainingSeconds = Math.min(MAX_SESSION_SECONDS, Math.max(0, seconds));
+      state.timerRunning = false;
+      state.autoFinished = false;
+      clearTimeout(autoAdvanceTimeoutId);
+      updateTimerDisplay();
+      updateTimerToggleLabel();
+    }
+
+    function updateTimerToggleLabel() {
+      const btn = document.getElementById('btnTimerToggle');
+      btn.textContent = state.timerRunning ? 'Pausa' : 'Iniciar';
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.remainingSeconds / 60);
+      const secs = state.remainingSeconds % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('timerDisplay').textContent = formatted;
+
+      const elapsedPercent = ((MAX_SESSION_SECONDS - state.remainingSeconds) / MAX_SESSION_SECONDS) * 100;
+      document.getElementById('sessionProgressBar').style.width = `${Math.min(100, Math.max(0, elapsedPercent))}%`;
+    }
+
+    // Ondas concéntricas interactivas
+    function triggerInteractiveRipple(event, containerId, freq = 440) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const x = event && typeof event.clientX === 'number' ? event.clientX - rect.left : rect.width / 2;
+      const y = event && typeof event.clientY === 'number' ? event.clientY - rect.top : rect.height / 2;
+
+      spawnRippleAt(x, y, containerId, true);
+      playEchoTone(freq);
+    }
+
+    function spawnRippleAt(x, y, containerId, withEchoRing = true) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const ring1 = document.createElement('span');
+      ring1.className = 'ripple-ring';
+      ring1.style.left = `${x}px`;
+      ring1.style.top = `${y}px`;
+      ring1.style.width = '110px';
+      ring1.style.height = '110px';
+      container.appendChild(ring1);
+
+      let ring2 = null;
+      if (withEchoRing) {
+        setTimeout(() => {
+          ring2 = document.createElement('span');
+          ring2.className = 'ripple-ring secondary';
+          ring2.style.left = `${x}px`;
+          ring2.style.top = `${y}px`;
+          ring2.style.width = '110px';
+          ring2.style.height = '110px';
+          container.appendChild(ring2);
+          setTimeout(() => ring2 && ring2.remove(), 3100);
+        }, 220);
+      }
+
+      setTimeout(() => ring1.remove(), 2500);
+    }
+
+    // Diapositiva 4: Edición rápida de cita de Viaje en el tiempo
+    function toggleQuoteEdit() {
+      const display = document.getElementById('featuredQuoteDisplay');
+      const editor = document.getElementById('featuredQuoteEditor');
+      const input = document.getElementById('featuredQuoteInput');
+      const label = document.getElementById('btnEditQuoteLabel');
+
+      const isOpening = editor.classList.contains('hidden');
+      if (isOpening) {
+        input.value = display.textContent.trim().replace(/^[“"]|[”"]$/g, '');
+        editor.classList.remove('hidden');
+        label.textContent = 'Cerrar';
+      } else {
+        editor.classList.add('hidden');
+        label.textContent = 'Editar cita';
+      }
+    }
+
+    function saveFeaturedQuote() {
+      const input = document.getElementById('featuredQuoteInput');
+      const display = document.getElementById('featuredQuoteDisplay');
+      const editor = document.getElementById('featuredQuoteEditor');
+      const label = document.getElementById('btnEditQuoteLabel');
+
+      const clean = input.value.trim();
+      if (!clean) return;
+      display.textContent = `“${clean}”`;
+      editor.classList.add('hidden');
+      label.textContent = 'Editar cita';
+      showToast('Cita actualizada');
+    }
+
+    // Diapositiva 5: Palabras de eco
+    function submitEchoWord() {
+      const input = document.getElementById('echoWordInput');
+      const cloud = document.getElementById('echoWordsCloud');
+      const word = input.value.trim();
+      if (!word) return;
+
+      const chip = document.createElement('span');
+      chip.className = 'px-2.5 py-1 rounded-full bg-tinta text-papel text-xs font-semibold';
+      chip.textContent = word;
+      cloud.prepend(chip);
+
+      input.value = '';
+      spawnRippleAt(140, 110, 'echoWordStage', true);
+      playEchoTone(587.33);
+    }
+
+    // Diapositiva 6: Pliegues del impreso
+    function selectFoldPanel(num, title, desc) {
+      document.getElementById('foldDetailTitle').textContent = title;
+      document.getElementById('foldDetailText').textContent = desc;
+      playEchoTone(330 + num * 45);
+    }
+
+    // Diapositiva 7: Comentarios de cierre
+    function renderInitialClosingComments() {
+      const list = document.getElementById('closingCommentsList');
+      list.innerHTML = '<li class="text-grisEditorial italic">Aún no hay intervenciones registradas en esta sesión.</li>';
+    }
+
+    function addClosingComment() {
+      const input = document.getElementById('closingCommentInput');
+      const list = document.getElementById('closingCommentsList');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (list.querySelector('li.italic')) {
+        list.innerHTML = '';
+      }
+
+      const li = document.createElement('li');
+      li.className = 'px-2.5 py-1.5 rounded-lg bg-white border border-bordeSuave';
+      li.textContent = text;
+      list.prepend(li);
+      input.value = '';
+      playEchoTone(493.88);
+    }
+
+    // Formulario de contacto para FAVA Editorial (sin dependencia de Tally)
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const profile = document.getElementById('contactProfile').value;
+      const message = document.getElementById('contactMessage').value.trim();
+
+      const subject = encodeURIComponent(`Contacto ECOS v2.0 — ${name} (${profile})`);
+      const body = encodeURIComponent(
+        `Nombre: ${name}\nCorreo: ${email}\nPerfil: ${profile}\n\nMensaje:\n${message}`
+      );
+      const mailtoLink = `mailto:favaeditorial@bellasartes.edu.co?subject=${subject}&body=${body}`;
+
+      const feedback = document.getElementById('contactFeedbackBox');
+      feedback.innerHTML = `
+        <p class="font-bold">Mensaje preparado para FAVA Editorial</p>
+        <p class="text-xs text-grisEditorial">Se ha preparado tu correo para <strong>${name}</strong> (${profile}). Si no se abre automáticamente tu aplicación de correo, usa el enlace directo:</p>
+        <a href="${mailtoLink}" class="inline-block mt-1 underline font-bold text-tinta">Abrir correo a FAVA Editorial</a>
+      `;
+      feedback.classList.remove('hidden');
+
+      try {
+        window.location.href = mailtoLink;
+      } catch (e) {
+        // En entornos embebidos el enlace queda disponible arriba
+      }
+      playEchoTone(523.25);
+    }
+
+    // Navegación con flechas del teclado en escritorio
+    function setupKeyboardNavigation() {
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (state.currentView !== 'presentation') return;
+
+        if (e.key === 'ArrowRight') {
+          nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+          prevSlide();
+        }
+      });
+    }
+
+    // Navegación táctil por deslizamiento en dispositivos móviles
+    function setupTouchSwipe() {
+      const stage = document.getElementById('slideStage');
+      if (!stage) return;
+      let touchStartX = 0;
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          touchStartX = e.changedTouches[0].clientX;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        if (state.currentView !== 'presentation') return;
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+        const touchEndX = e.changedTouches[0].clientX;
+        const deltaX = touchEndX - touchStartX;
+
+        if (Math.abs(deltaX) > 55) {
+          if (deltaX < 0) {
+            nextSlide();
+          } else {
+            prevSlide();
+          }
+        }
+      }, { passive: true });
+    }
   </script>
 </body>
 </html>
