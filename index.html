@@ -1,527 +1,182 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Boceto Estructura — ECOS (FAVA Bellas Artes)</title>
-  <style>
-    :root {
-      --bg: #f6f5f0;
-      --surface: #ffffff;
-      --ink: #181818;
-      --muted: #5c5c57;
-      --line: #d4d1c7;
-      --accent: #2d5a3c;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Capa de ondas interactivas (cursor / toque) */
-    #ondas-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .onda {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
-      border: 1.5px solid rgba(45, 90, 60, 0.45);
-      border-radius: 50%;
-      transform: scale(0.2);
-      opacity: 0.9;
-      animation: expandirOnda 1.5s ease-out forwards;
-    }
-
-    @keyframes expandirOnda {
-      to {
-        transform: scale(9);
-        opacity: 0;
-      }
-    }
-
-    /* Barra superior */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(246, 245, 240, 0.92);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--line);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .brand-tag {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .meta-tag {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    button, .btn-link {
-      font: inherit;
-      font-size: 0.85rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    button:hover, .btn-link:hover {
-      background: var(--ink);
-      color: var(--surface);
-    }
-
-    button.primary, .btn-link.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    button.primary:hover, .btn-link.primary:hover {
-      opacity: 0.9;
-    }
-
-    /* Contenedor principal de diapositiva */
-    main {
-      position: relative;
-      z-index: 5;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 5rem;
-    }
-
-    .slide {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 2rem;
-      min-height: 360px;
-    }
-
-    .slide.active {
-      display: block;
-    }
-
-    .role-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-
-    h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      line-height: 1.05;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.02em;
-    }
-
-    h2 {
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      margin-bottom: 0.85rem;
-      line-height: 1.2;
-    }
-
-    .lead {
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: var(--ink);
-      margin-bottom: 1.25rem;
-    }
-
-    .wire-box {
-      border: 1px dashed var(--muted);
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 1rem;
-      margin: 1rem 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 1rem 0;
-    }
-
-    .pill {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.88rem;
-    }
-
-    .guion-box {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line);
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .guion-box strong {
-      color: var(--ink);
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-    }
-
-    /* Barra inferior de navegación */
-    footer.nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 10;
-      background: rgba(246, 245, 240, 0.95);
-      border-top: 1px solid var(--line);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .dots {
-      display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid var(--ink);
-      background: transparent;
-      padding: 0;
-    }
-
-    .dot.active {
-      background: var(--ink);
-    }
-
-    @media (max-width: 600px) {
-      .slide { padding: 1.35rem; }
-      .guion-box { font-size: 0.84rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulsos — Conversación con Eblin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f7;--ink:#2e2a47;--mute:#6b6890;--line:#d9d7e6;--card:#fff;--acc:#4a3f7a;--soft:#ebe9f4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2e2a47;--ink:#f1eefa;--mute:#a9a3c9;--line:#463f6b;--card:#3a3458;--acc:#a79bcf;--soft:#3a3458}}
+:root[data-theme="dark"]{--bg:#2e2a47;--ink:#f1eefa;--mute:#a9a3c9;--line:#463f6b;--card:#3a3458;--acc:#a79bcf;--soft:#3a3458}
+.dk{--bg:#2e2a47;--ink:#f1eefa;--mute:#a9a3c9;--line:#463f6b;--card:#3a3458;--acc:#a79bcf;--soft:#3a3458}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:300 clamp(16px,2.1vw,19px)/1.55 Jost,system-ui,sans-serif;overflow:hidden}
+.s{display:none;height:100%;overflow-y:auto;padding:9vh 8vw 17vh;position:relative}
+.s.on{display:block}
+.w{max-width:860px}
+.st{position:absolute;width:34px;height:34px;background:var(--acc);opacity:.35;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+h1{font:600 clamp(60px,15vw,150px)/.95 Jost,sans-serif;margin:0 0 .25em}
+h2{font:600 clamp(28px,5vw,46px)/1.1 Jost,sans-serif;margin:0 0 .6em}
+p{margin:0 0 1em;max-width:60ch}
+.k{color:var(--mute)}.sm{font-size:.85em}
+details{border-top:1px solid var(--line);padding:1em 0;max-width:62ch}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--acc);font-size:1.3em;line-height:1}
+details[open] summary:after{content:"−"}
+details p{margin:.8em 0 0}
+.btn{font:inherit;border:1px solid var(--ink);background:none;color:var(--ink);padding:.55em 1.3em;cursor:pointer;border-radius:999px}
+.btn:hover,.btn:focus-visible,.btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg);outline:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:.8em 0}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:1em 0}
+.tl{aspect-ratio:1;background:var(--soft);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:.8em;color:var(--mute);overflow:hidden}
+.tl img{width:100%;height:100%;object-fit:cover}
+.cd{width:min(78vw,330px);aspect-ratio:3/4;margin:1em 0;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;text-align:center;color:var(--mute)}
+.cd img{width:100%;height:100%;object-fit:contain}
+textarea{width:100%;max-width:62ch;min-height:96px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.7em;border-radius:6px}
+.q{font:500 clamp(22px,3.6vw,34px)/1.25 Jost,sans-serif;max-width:26ch;margin:.4em 0 1em}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 8vw calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.trk{flex:1;display:flex;align-items:center}
+.trk i{flex:1;height:2px;background:var(--line);position:relative}
+.trk i:after{content:"";position:absolute;right:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.trk i.d,.trk i.d:after{background:var(--acc)}
+input[type=file]{display:none}
+</style>
 </head>
 <body>
-  <div id="ondas-layer" aria-hidden="true"></div>
+<main>
 
-  <header>
-    <div>
-      <span class="brand-tag">ECOS · Boceto Estructura</span>
-      <span class="meta-tag">· FAVA Bellas Artes · Prelanzamiento 28 nov</span>
-    </div>
-    <div class="controls">
-      <button id="btn-audio" type="button">Escuchar el territorio: OFF</button>
-    </div>
-  </header>
+<section class="s dk on"><span class="st" style="right:9vw;top:8vh"></span><span class="st" style="right:20vw;top:20vh;width:16px;height:16px"></span>
+<div class="w" style="padding-top:12vh">
+<h1>PULSOS</h1>
+<p style="font-size:1.25em">Línea editorial de trabajos de grado meritorios y laureados · Bellas Artes Cali</p>
+<p class="k">Primera edición: Viaje en el tiempo, de Eblin Grueso Cuero</p>
+<p class="k sm" style="margin-top:4em">Valeria Ríos · Diseñadora Gráfica · FAVA Editorial</p>
+</div></section>
 
-  <main>
-    <!-- 1. Portada -->
-    <section class="slide active" data-slide="0">
-      <span class="role-badge">Coordinadora · Pantalla 1</span>
-      <h1>ECOS</h1>
-      <p class="lead">Memorias de Trabajos de Grado — Facultad de Artes Visuales y Aplicadas (FAVA), Bellas Artes.</p>
-      <div class="wire-box">
-        [Boceto sin imagen ni fuente final] Título ECOS con ondas al tocar/mover cursor · Entrega impreso: 28 de noviembre · Prelanzamiento.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Apertura del encuentro y socialización del prelanzamiento; el lanzamiento oficial queda como «Próximamente» (fecha y lugar por confirmar).
-      </div>
-    </section>
+<section class="s"><div class="w">
+<h2>Qué es Pulsos</h2>
+<p>Una línea editorial que condensa los trabajos de grado laureados y meritorios de la facultad de Artes Visuales y Aplicadas (Instituto Departamental de Bellas Artes, Cali).</p>
+<p>Cada edición convierte un trabajo de grado en un volumen de lectura. La primera es <i>Viaje en el tiempo</i>, de Eblin.</p>
+<p class="k sm">La línea es de la facultad, no de toda la universidad.</p>
+</div></section>
 
-    <!-- 2. Qué es la línea -->
-    <section class="slide" data-slide="1">
-      <span class="role-badge">Coordinadora · Pantalla 2</span>
-      <h2>Qué es la línea</h2>
-      <p class="lead">Línea editorial de trabajos de grado laureados y meritorios (en formatos impreso y digital) que abre rutas hacia nuevos públicos y territorios e invita a leer la obra completa.</p>
-      <div class="pill-list">
-        <span class="pill">Hasta 50 págs. por publicación</span>
-        <span class="pill">Articulación QR / Repositorio</span>
-        <span class="pill">Derechos de autor y licencias</span>
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Más allá de quienes ya consultan tesis extensas, se busca que nuevos públicos y territorios se familiaricen y resuenen con las obras, garantizando soporte digital y rigor legal.
-      </div>
-    </section>
+<section class="s"><div class="w">
+<h2>El nombre: Pulsos</h2>
+<p style="font-size:1.35em">Una palabra que abarca pasado, presente y futuro.</p>
+<p class="k sm" style="margin-top:3em">Opcional: existen otras ideas (por ejemplo, Territorios), pero lo que buscamos hoy es ponernos de acuerdo en Pulsos.</p>
+</div></section>
 
-    <!-- 3. Quiénes y cómo -->
-    <section class="slide" data-slide="2">
-      <span class="role-badge">Coordinadora · Pantalla 3</span>
-      <h2>Quiénes y cómo</h2>
-      <p class="lead">Dirigida a trabajos de grado laureados y meritorios de Artes Plásticas (ventana inicial de los últimos 5 años, comenzando por el último laureado).</p>
-      <div class="pill-list">
-        <span class="pill">1. Convocatoria y verificación legal</span>
-        <span class="pill">2. Edición de textos y curaduría de imagen</span>
-        <span class="pill">3. Diseño editorial</span>
-        <span class="pill">4. Publicación</span>
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Explicar criterios de selección (últimos 5 años, iniciando por el último laureado) y las cuatro fases del flujo editorial.
-      </div>
-    </section>
+<section class="s"><div class="w">
+<h2>El subtítulo, en discusión</h2>
+<p class="k">Dos opciones. Ambas quedan sujetas a la decisión del comité.</p>
+<details><summary>Opción 1</summary><p><b>Pulsos — Memorias de la facultad de Artes Visuales y Aplicadas.</b><br>Línea editorial de trabajos de grado meritorios y laureados.</p></details>
+<details><summary>Opción 2</summary><p><b>Pulsos — El latido de la memoria.</b><br>Línea editorial de trabajos de grado meritorios y laureados.</p></details>
+</div></section>
 
-    <!-- 4. Primera entrega -->
-    <section class="slide" data-slide="3">
-      <span class="role-badge">Coordinadora · Pantalla 4</span>
-      <h2>Primera entrega: Viaje en el tiempo</h2>
-      <p class="lead">Eblin Grueso Cuero (2024) · <em>«Somos memoria y somos eco».</em></p>
-      <div class="wire-box">
-        [Boceto sin imagen] Cita destacada de la obra y transición hacia el enfoque de diseño, marca e impreso.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Presentar la primera entrega y dar paso a la intervención sobre el eco, la marca y el impreso.
-      </div>
-    </section>
+<section class="s"><div class="w">
+<h2>Numeración y categoría</h2>
+<details><summary>Numeración neutra</summary><p>La serie necesita una numeración neutra e institucional (Volumen o Tomo), independiente del tema de cada edición. El nombre poético de cada entrega (en esta, «Viaje en el tiempo») va aparte, como título de la edición.</p></details>
+<details><summary>Laureados y meritorios</summary><p>Es importante distinguir con claridad entre trabajos de grado laureados y meritorios.</p></details>
+</div></section>
 
-    <!-- 5. El eco -->
-    <section class="slide" data-slide="4">
-      <span class="role-badge">Tu parte · Pantalla 5</span>
-      <h2>¿Qué palabra les viene cuando piensan en eco?</h2>
-      <p class="lead">El eco rebota, se fragmenta y vuelve como memoria: la voz se emite y resuena en un territorio o cuerpo que la recibe.</p>
-      <div class="wire-box">
-        [Boceto interactivo] Cada toque o movimiento emite ondas que se debilitan y se dispersan.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Preguntar «¿Qué palabra les viene cuando piensan en eco?», conectar con «Somos memoria y somos eco» y cerrar con: «Yo no puedo repetirles las 80 páginas, pero sí un fragmento de lo que entendí».
-      </div>
-    </section>
+<section class="s"><div class="w" style="max-width:980px">
+<h2>Moodboards</h2>
+<div class="row" id="tabs"></div>
+<p class="k sm" id="cap"></p>
+<div class="gr" id="gr"></div>
+<div class="row"><label class="btn" for="fi">Cargar imágenes</label><input type="file" id="fi" accept="image/*" multiple></div>
+<p class="k sm" style="margin-top:1.4em">Reacciones de Eblin</p>
+<textarea id="nt" placeholder="Qué le gusta, qué no, qué le recuerda…"></textarea>
+</div></section>
 
-    <!-- 6. La marca -->
-    <section class="slide" data-slide="5">
-      <span class="role-badge">Tu parte · Pantalla 6</span>
-      <h2>La marca: ECOS</h2>
-      <p class="lead">Repetición que se desvanece, círculos como ondas y como anillos, y paleta tierra.</p>
-      <div class="wire-box">
-        [Boceto conceptual] Repetición tipográfica desvaneciéndose + anillos concéntricos + muestras de tonos tierra.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Explicar la lógica de la marca: ondas que se extienden, anillos que marcan tiempo/crecimiento y paleta tierra.
-      </div>
-    </section>
+<section class="s" id="game"><div class="w">
+<h2>¿Sí o no?</h2>
+<p class="k sm" id="gc"></p>
+<div id="gb"></div>
+<div class="row" id="gbt"><button class="btn" id="no" type="button">No</button><button class="btn" id="sk" type="button">Saltar</button><button class="btn on" id="si" type="button">Sí</button></div>
+<p class="k sm">En computador también sirven las flechas: izquierda para No, derecha para Sí.</p>
+</div></section>
 
-    <!-- 7. El impreso -->
-    <section class="slide" data-slide="6">
-      <span class="role-badge">Tu parte · Pantalla 7</span>
-      <h2>El impreso: papel Earthpack</h2>
-      <p class="lead">Hoja tamaño carta plegable en 8 caras que se abre como mapa; pieza física, coleccionable y adelanto de la entrega.</p>
-      <div class="wire-box">
-        [Boceto esquemático] 8 caras plegables (fanzine / programa de mano) → Despliegue en mapa.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Mostrar cómo funciona el plegado en papel Earthpack, su valor táctil/coleccionable y su carácter de adelanto previo.
-      </div>
-    </section>
+<section class="s"><div class="w">
+<p class="k sm" id="qn"></p>
+<p class="q" id="qt"></p>
+<textarea id="qa" placeholder="Notas de su respuesta…"></textarea>
+<div class="row"><button class="btn" id="qp" type="button">Anterior pregunta</button><button class="btn on" id="qx" type="button">Siguiente pregunta</button></div>
+</div></section>
 
-    <!-- 8. Mapa del recorrido -->
-    <section class="slide" data-slide="7">
-      <span class="role-badge">Tu parte · Pantalla 8</span>
-      <h2>Mapa del recorrido</h2>
-      <p class="lead">Santa María → Timbiquí, Cauca → Buenaventura → Cali.</p>
-      <div class="pill-list">
-        <button type="button" class="zona-btn" data-zona="Santa María (sonido ambiente 1)">Santa María</button>
-        <button type="button" class="zona-btn" data-zona="Timbiquí, Cauca (sonido ambiente 2)">Timbiquí, Cauca</button>
-        <button type="button" class="zona-btn" data-zona="Buenaventura (sonido ambiente 3)">Buenaventura</button>
-        <button type="button" class="zona-btn" data-zona="Cali (sonido ambiente 4)">Cali</button>
-      </div>
-      <div class="wire-box" id="zona-detalle">
-        [Boceto de mapa] Selecciona o toca un punto del recorrido para simular su capa sonora y de notas.
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Recorrer los puntos del mapa y cómo cada zona se vincula a memorias y sonidos del territorio.
-      </div>
-    </section>
+<section class="s dk"><span class="st" style="right:10vw;top:9vh"></span>
+<div class="w" style="padding-top:14vh">
+<h2>Gracias, Eblin</h2>
+<p>La estética final de la línea se presentará más adelante, con el moodboard aprobado.</p>
+<p class="k sm" style="margin-top:3em">Valeria Ríos · Diseñadora Gráfica · FAVA Editorial</p>
+</div></section>
 
-    <!-- 9. Cierre y convocatoria -->
-    <section class="slide" data-slide="8">
-      <span class="role-badge">Cierre · Pantalla 9</span>
-      <h2>¿Quieres ser el próximo eco?</h2>
-      <p class="lead">Lanzamiento oficial: <strong>Próximamente</strong> (fecha y lugar por confirmar).</p>
-      <div class="actions-row">
-        <a class="btn-link primary" href="mailto:favaeditorial@bellasartes.edu.co?subject=Contacto%20L%C3%ADnea%20Editorial%20ECOS">
-          Escribir a FAVA Editorial
-        </a>
-        <!-- Reemplaza '#' con tu enlace real de Tally cuando lo tengas -->
-        <a class="btn-link" href="#formulario-tally" id="enlace-tally" target="_blank" rel="noopener">
-          Abrir formulario (Tally)
-        </a>
-      </div>
-      <div class="wire-box">
-        [Boceto de cierre] Espacio abierto para comentarios o intervenciones del público (cada toque deja ondas).
-      </div>
-      <div class="guion-box">
-        <strong>Guía de voz:</strong> Invitar a egresados laureados y meritorios a comunicarse al correo o formulario y abrir el espacio de diálogo.
-      </div>
-    </section>
-  </main>
-
-  <footer class="nav-bar">
-    <button id="prev-btn" type="button">← Anterior</button>
-    <div class="dots" id="dots"></div>
-    <button id="next-btn" type="button">Siguiente →</button>
-  </footer>
-
-  <script>
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    const dotsContainer = document.getElementById('dots');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const ondasLayer = document.getElementById('ondas-layer');
-    let current = 0;
-
-    slides.forEach((_, idx) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'dot' + (idx === 0 ? ' active' : '');
-      dot.setAttribute('aria-label', `Ir a pantalla ${idx + 1}`);
-      dot.addEventListener('click', () => goTo(idx));
-      dotsContainer.appendChild(dot);
-    });
-
-    function goTo(idx) {
-      current = (idx + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle('active', i === current));
-      Array.from(dotsContainer.children).forEach((d, i) => d.classList.toggle('active', i === current));
-    }
-
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    nextBtn.addEventListener('click', () => goTo(current + 1));
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') goTo(current + 1);
-      if (e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(current - 1);
-    });
-
-    // Ondas al hacer clic/toque y movimiento sutil en escritorio
-    function crearOnda(x, y) {
-      const el = document.createElement('span');
-      el.className = 'onda';
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      ondasLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1500);
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      crearOnda(e.clientX, e.clientY);
-    });
-
-    let lastMove = 0;
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const now = Date.now();
-      if (now - lastMove > 140) {
-        lastMove = now;
-        crearOnda(e.clientX, e.clientY);
-      }
-    });
-
-    // Interacción de zonas en pantalla 8
-    const zonaDetalle = document.getElementById('zona-detalle');
-    document.querySelectorAll('.zona-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        zonaDetalle.textContent = `[Boceto] Hito activo: ${btn.dataset.zona} — aquí irá la foto, nota del recorrido y audio de 15–20 s de esta zona.`;
-      });
-    });
-
-    // Audio ambiente apagado por defecto (cumple políticas de navegador y QR)
-    // Para usar tus propios archivos .mp3/.wav, reemplaza el sintetizador por <audio loop>
-    let audioCtx = null;
-    let ambientGain = null;
-    let audioOn = false;
-    const btnAudio = document.getElementById('btn-audio');
-
-    btnAudio.addEventListener('click', () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = audioCtx.sampleRate * 2;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 520;
-        filter.Q.value = 0.7;
-
-        ambientGain = audioCtx.createGain();
-        ambientGain.gain.value = 0.03;
-
-        noise.connect(filter);
-        filter.connect(ambientGain);
-        ambientGain.connect(audioCtx.destination);
-        noise.start();
-      }
-
-      audioOn = !audioOn;
-      if (audioOn) {
-        audioCtx.resume();
-        ambientGain.gain.value = 0.03;
-        btnAudio.textContent = 'Escuchar el territorio: ON';
-      } else {
-        ambientGain.gain.value = 0;
-        btnAudio.textContent = 'Escuchar el territorio: OFF';
-      }
-    });
-  </script>
+</main>
+<nav class="nav"><button class="btn" id="p" type="button">Anterior</button><div class="trk" id="t" aria-hidden="true"></div><button class="btn" id="n" type="button">Siguiente</button></nav>
+<script>
+var $=function(s){return document.querySelector(s)},S=[].slice.call(document.querySelectorAll('.s')),i=0,seg=[];
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+S.slice(1).forEach(function(){var e=document.createElement('i');$('#t').appendChild(e);seg.push(e)});
+function go(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach(function(s,j){s.classList.toggle('on',j===i)});S[i].scrollTop=0;seg.forEach(function(e,j){e.classList.toggle('d',j<i)});document.body.classList.toggle('dk',S[i].classList.contains('dk'))}
+$('#p').onclick=function(){go(i-1)};$('#n').onclick=function(){go(i+1)};
+/* Moodboards */
+var GN={g:'Estética general y gráfica',c:'Composición y material',e:'Trabajo de Eblin'},IM={g:[],c:[],e:[]},cur='g';
+function board(){
+  var tb='';Object.keys(GN).forEach(function(k){tb+='<button type="button" class="btn'+(k===cur?' on':'')+'" data-k="'+k+'">'+GN[k]+'</button>'});
+  $('#tabs').innerHTML=tb;
+  var n=Math.max(6,IM[cur].length),h='';
+  for(var j=0;j<n;j++)h+='<div class="tl">'+(IM[cur][j]?'<img alt="" src="'+IM[cur][j]+'">':'Imagen '+(j+1))+'</div>';
+  $('#gr').innerHTML=h;$('#nt').value=ld('nt_'+cur);
+  $('#cap').textContent=cur==='g'?'Estética gráfica y lenguaje visual de la línea.':cur==='c'?'Composición y material: papel, texturas, encuadernación.':'Imágenes de su obra y su territorio, como base para esta primera edición.';
+}
+$('#tabs').onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k){cur=k;board()}};
+$('#nt').oninput=function(){sv('nt_'+cur,this.value)};
+$('#fi').onchange=function(){[].forEach.call(this.files,function(f){if(/^image\//.test(f.type))IM[cur].push(URL.createObjectURL(f))});this.value='';board();mk()};
+/* Juego */
+var dk=[],gi=0,ok=[];
+function shuf(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[r];a[r]=t}return a}
+function mk(){
+  var gs=['g','c','e'].map(function(k){return shuf(IM[k].slice())}),o=[],m=true;
+  for(var j=0;m;j++){m=false;gs.forEach(function(a){if(a[j]){o.push({u:a[j]});m=true}})}
+  if(!o.length){var L=['Gráfica','Composición','Material','Obra de Eblin'];for(var j=0;j<12;j++)o.push({t:'Referente de ejemplo: '+L[j%4]+' '+(Math.floor(j/4)+1)})}
+  dk=o;gi=0;ok=[];show();
+}
+function show(){
+  var b=$('#gb');
+  if(gi>=dk.length){
+    var h='<p>Elegiste '+ok.length+' de '+dk.length+'. Punto de partida para conversar:</p><div class="gr">';
+    ok.forEach(function(c){h+='<div class="tl">'+(c.u?'<img alt="" src="'+c.u+'">':c.t)+'</div>'});
+    b.innerHTML=h+'</div><div class="row"><button class="btn on" id="rs" type="button">Jugar de nuevo</button></div>';
+    $('#gbt').style.display='none';$('#gc').textContent='Fin del juego';$('#rs').onclick=function(){$('#gbt').style.display='';mk()};return;
+  }
+  var c=dk[gi];b.innerHTML='<div class="cd">'+(c.u?'<img alt="" src="'+c.u+'">':c.t)+'</div>';
+  $('#gc').textContent='Imagen '+(gi+1)+' de '+dk.length+' · Sí: '+ok.length;
+}
+function pick(y){if(gi>=dk.length)return;if(y)ok.push(dk[gi]);gi++;show()}
+$('#si').onclick=function(){pick(1)};$('#no').onclick=function(){pick(0)};$('#sk').onclick=function(){pick(0)};
+document.addEventListener('keydown',function(e){
+  var g=S[i].id==='game';
+  if(e.key==='ArrowRight'){g?pick(1):go(i+1)}
+  if(e.key==='ArrowLeft'){g?pick(0):go(i-1)}
+});
+/* Preguntas */
+var Q=['Si fueras una persona que no conoce Santa María y la conociera por este proyecto, ¿qué te gustaría sentir y pensar de ella?',
+'De las piezas de Viaje en el tiempo (el túnel, la bitácora, picar la peña, retorno…), ¿cuál sientes que te representa más y por qué?',
+'El sarcófago de peña es la pieza central: ¿qué debería sentir el lector al «viajar» con él en el libro?',
+'¿Hay alguna imagen, sonido o textura de tu trabajo que consideres indispensable conservar tal cual?',
+'¿Hay algún referente visual (artista, libro, lugar) que sientas cercano a lo que hiciste, distinto de los que ya conocemos de tu trabajo?',
+'¿Qué es lo que NO te gustaría que apareciera en el proyecto?'],qi=0;
+function qs(){$('#qn').textContent='Pregunta '+(qi+1)+' de '+Q.length;$('#qt').textContent=Q[qi];$('#qa').value=ld('q'+qi);$('#qp').style.visibility=qi?'visible':'hidden';$('#qx').style.visibility=qi<Q.length-1?'visible':'hidden'}
+$('#qa').oninput=function(){sv('q'+qi,this.value)};
+$('#qp').onclick=function(){qi--;qs()};$('#qx').onclick=function(){qi++;qs()};
+board();mk();qs();go(0);
+</script>
 </body>
 </html>
